@@ -8,7 +8,7 @@ const Voice = (() => {
     [[110, 520], [520, 1700], [1700, 5200]].forEach(([a, b], i) => { let s = 0, n = 0; for (let k = Math.ceil(a / hz); k < b / hz; k++) { s += 10 ** (data[k] / 10); n++; } const v = Math.sqrt(s / n); roof[i] = Math.max(roof[i] * 0.996, v, 1e-4); Alice.bands[i] = Math.min(1, (v / roof[i]) ** 0.75); });
   };
   const hush = () => { if (src) { src.onended = null; try { src.stop(); } catch {} src = null; } Alice.speaking = false; Alice.bands.fill(0); said.classList.remove('live'); asks.forEach((b) => b.setAttribute('aria-pressed', 'false')); clearTimeout(timer); };
-  const fetchLine = (k) => { const u = `voice/${Words.lang}-${k}.mp3`; if (!kept.has(u)) kept.set(u, fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch((e) => { kept.delete(u); throw e; })); return kept.get(u); };
+  const fetchLine = (k) => { const u = `voice/${Words.lang}-${k}.mp3?v=2`; if (!kept.has(u)) kept.set(u, fetch(u).then((r) => { if (!r.ok) throw new Error(r.status); return r.arrayBuffer(); }).then((b) => ctx.decodeAudioData(b)).catch((e) => { kept.delete(u); throw e; })); return kept.get(u); };
   const say = async (k, where = said) => {
     hush(); const turn = (say.turn = (say.turn ?? 0) + 1);
     if (!ctx) { ctx = new (window.AudioContext || window.webkitAudioContext)(); ana = ctx.createAnalyser(); ana.fftSize = 1024; ana.smoothingTimeConstant = 0.35; data = new Float32Array(ana.frequencyBinCount); late = ctx.createDelay(1); late.delayTime.value = 0.05; ana.connect(late); late.connect(ctx.destination); }   // the light starts a moment before the sound, as a lamp needs time to rise
