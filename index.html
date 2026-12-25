@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Ridgeframe Systems — AI хөгжүүлэлт, IT шийдэл</title>
+<meta name="description" content="Ridgeframe Systems ХХК. Төслийн санаа, төлөвлөлтийг AI хөгжүүлэлт, IT шийдлээр бодит ажил болгодог баг.">
+<meta name="theme-color" content="#000000">
+<meta property="og:title" content="Ridgeframe Systems">
+<meta property="og:description" content="Санааг ажилладаг систем болгоно.">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://chappie12151.github.io/ridgeframe-official/share.jpg">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="stage" aria-hidden="true"></canvas>
+<img id="still" src="still.webp" alt="" hidden>
+
+<header class="nav">
+  <a class="brand" href="#top" aria-label="Ridgeframe">
+    <svg viewBox="10 0 80 100" aria-hidden="true"><path class="track" d="M75.5 35V20A10 10 0 0 0 65.5 10H29.5A10 10 0 0 0 19.5 20V82A8 8 0 0 0 34.3 86L56.2 48.3L80.5 90"/><path class="p1" pathLength="1" d="M75.5 35V20A10 10 0 0 0 65.5 10H29.5A10 10 0 0 0 19.5 20V82A8 8 0 0 0 34.3 86"/><path class="p2" pathLength="1" d="M34.3 86L56.2 48.3"/><path class="p3" pathLength="1" d="M56.2 48.3L80.5 90"/></svg>
+    <span>Ridgeframe</span>
+  </a>
+  <nav aria-label="Үндсэн цэс" data-ta="aria-label:nav">
+    <a class="wide" href="#services" data-t="n1">Үйлчилгээ</a>
+    <a class="wide" href="#work" data-t="n2">Бүтээл</a>
+    <a href="#send" data-t="n3">Төсөл илгээх</a>
+    <button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button>
+  </nav>
+</header>
+
+<main>
+  <section class="hero" id="top" data-p="0" data-x=".2">
+    <div class="copy">
+      <h1 data-t="h1">Санааг ажилладаг систем болгоно</h1>
+      <p class="lead" data-t="sub">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT шийдлээр бодит ажил болгодог баг.</p>
+      <div class="ask">
+        <p id="said" role="status" data-t="hint">Манай үндсэн систем Alice. Түүнээс асуугаарай.</p>
+        <div class="row">
+          <button type="button" data-say="hello" data-t="q1">Та хэн бэ?</button>
+          <button type="button" data-say="what" data-t="q2">Юу хийдэг вэ?</button>
+          <button type="button" data-say="start" data-t="q3">Яаж эхлэх вэ?</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div id="services">
+    <section class="part right" data-p=".31" data-x="-.21"><div class="copy">
+      <h2 data-t="s1">AI хөгжүүлэлт</h2>
+      <p data-t="s1t">Байнга давтагддаг ажлыг хиймэл оюунд даатгаж, бизнесийн үйл ажиллагааг тань автоматжуулна.</p>
+    </div></section>
+    <section class="part right" data-p=".37" data-x="-.21"><div class="copy">
+      <h2 data-t="s2">Вэб, апп, систем</h2>
+      <p data-t="s2t">Байгууллагын тань хэрэгцээнд нийцсэн IT шийдлийг зохиож, бүтээнэ.</p>
+    </div></section>
+    <section class="part" data-p=".66" data-x=".2"><div class="copy">
+      <h2 data-t="s3">Төслийн баг</h2>
+      <p data-t="s3t">Төлөвлөлтөөс хэрэгжүүлэлт хүртэл төслийг тань удирдана.</p>
+    </div></section>
+    <section class="part" data-p=".72" data-x=".2"><div class="copy">
+      <h2 data-t="s4">AI контент</h2>
+      <p data-t="s4t">Хиймэл оюунаар бичлэг, сурталчилгаа бүтээнэ. 30 секунд нь дунджаар 20–25$, контентоосоо хамаарна.</p>
+    </div></section>
+  </div>
+
+  <section class="work" id="work" data-p=".80" data-x=".1" data-dim="0" data-span>
+    <h2 data-t="w">AI-аар бүтээсэн бичлэгүүд</h2>
+    <ul>
+      <li><button type="button" data-film="humid"><video muted loop playsinline preload="none" poster="video/humid.jpg" data-src="video/humid-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f1">GoStore чийгшүүлэгч</b><span data-t="f1t">Барааны сурталчилгаа</span></button></li>
+      <li><button type="button" data-film="robot"><video muted loop playsinline preload="none" poster="video/robot.jpg" data-src="video/robot-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f2">GoStore робот</b><span data-t="f2t">Брэндийн анимэйшн</span></button></li>
+      <li><button type="button" data-film="night"><video muted loop playsinline preload="none" poster="video/night.jpg" data-src="video/night-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f3">Шөнийн аялал</b><span data-t="f3t">Богино кино</span></button></li>
+      <li><button type="button" data-film="dinner"><video muted loop playsinline preload="none" poster="video/dinner.jpg" data-src="video/dinner-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f4">Оройн хоол</b><span data-t="f4t">Богино кино</span></button></li>
+    </ul>
+  </section>
+
+  <section class="part right send" id="send" data-p="1" data-x="-.21"><div class="copy">
+    <h2 data-t="c">Төслөө илгээгээрэй</h2>
+    <p data-t="ct">Баг маань уншаад, мэйлээр тань хариулна.</p>
+    <form id="form" novalidate>
+      <label><span data-t="fn">Таны нэр</span><input type="text" id="name" autocomplete="name" maxlength="60"></label>
+      <label><span data-t="fm">Хариу авах мэйл</span><input type="email" id="mail" autocomplete="email" inputmode="email"></label>
+      <div class="file"><input type="file" id="file" aria-describedby="note" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"><label for="file" id="picked" data-t="pick">Төслийн файлаа сонгох</label></div>
+      <p id="note" role="status" data-t="kinds">PDF, Word, Excel, PowerPoint, ZIP. 10 MB хүртэл.</p>
+      <button type="submit" id="go" data-t="go">Төсөл илгээх</button>
+    </form>
+    <p class="test"><span data-t="test">Төсөл бичигчийн шалгалт өгөх үү? Даалгавраа аваад, бичсэн төслөө энд илгээнэ.</span> <a href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx" data-t="get">Даалгавар татах</a></p>
+  </div></section>
+</main>
+
+<footer><p>Ridgeframe Systems <span data-t="llc">ХХК</span></p><p>© 2026</p></footer>
+
+<dialog id="cinema" aria-labelledby="filmName"><video id="film" controls playsinline></video><div><p id="filmName"></p><button type="button" id="shut" data-t="shut">Хаах</button></div></dialog>
+<noscript><style>#still{display:block!important}.copy{opacity:1!important}</style></noscript>
+<script src="words.js"></script>
+<script src="alice.js"></script>
+<script src="main.js"></script>
+</body>
+</html>
