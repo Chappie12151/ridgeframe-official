@@ -14,91 +14,122 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=2">
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@200..700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
-<canvas id="stage" aria-hidden="true"></canvas>
-<img id="still" src="still.webp" alt="" hidden>
 
-<header class="nav">
-  <a class="brand" href="#top" aria-label="Ridgeframe">
-    <svg viewBox="10 0 80 100" aria-hidden="true"><path class="track" d="M75.5 35V20A10 10 0 0 0 65.5 10H29.5A10 10 0 0 0 19.5 20V82A8 8 0 0 0 34.3 86L56.2 48.3L80.5 90"/><path class="p1" pathLength="1" d="M75.5 35V20A10 10 0 0 0 65.5 10H29.5A10 10 0 0 0 19.5 20V82A8 8 0 0 0 34.3 86"/><path class="p2" pathLength="1" d="M34.3 86L56.2 48.3"/><path class="p3" pathLength="1" d="M56.2 48.3L80.5 90"/></svg>
-    <span>Ridgeframe</span>
-  </a>
-  <nav aria-label="Үндсэн цэс" data-ta="aria-label:nav">
-    <a class="wide" href="#services" data-t="n1">Үйлчилгээ</a>
-    <a class="wide" href="#work" data-t="n2">Бүтээл</a>
-    <a href="#send" data-t="n3">Төсөл илгээх</a>
-    <button type="button" id="lang" lang="en" aria-label="Switch to English">EN</button>
+<header class="hero" id="top">
+  <canvas id="stage" aria-hidden="true"></canvas>
+  <img id="still" src="still.webp" alt="" hidden>
+
+  <nav class="nav" aria-label="Үндсэн цэс" data-ta="aria-label:nav">
+    <a class="brand" href="#top" aria-label="Ridgeframe">
+      <svg viewBox="10 0 80 100" aria-hidden="true"><path class="p1" pathLength="1" d="M75.5 35V20A10 10 0 0 0 65.5 10H29.5A10 10 0 0 0 19.5 20V82A8 8 0 0 0 34.3 86"/><path class="p2" pathLength="1" d="M34.3 86L56.2 48.3"/><path class="p3" pathLength="1" d="M56.2 48.3L80.5 90"/></svg>
+      <span>Ridgeframe</span>
+    </a>
+    <button type="button" id="lang" lang="en" aria-label="Switch to English">English</button>
   </nav>
+
+  <div class="copy">
+    <h1 class="melts" data-t="h1">Санааг ажилладаг систем болгоно</h1>
+    <p class="melts" data-t="sub">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT&nbsp;шийдлээр бодит ажил болгодог баг.</p>
+  </div>
+  <aside class="board melts" id="board">
+    <h2>Alice</h2>
+    <p class="role" data-t="role">Ridgeframe багийн гишүүн</p>
+    <p class="verse"><span data-t="v1">Санаанаас төрж, кодоор амилсан.</span> <span data-t="v2">Маргаашийг өнөөдөр бүтээдэг багийн маань нэг хэсэг.</span></p>
+  </aside>
+  <p class="hint melts" id="hint" data-t="hint">Доош гүйлгээрэй</p>
+  <canvas id="dust" aria-hidden="true"></canvas>
+
+  <ul class="choices" id="choices" aria-label="Та юу хайж байна вэ?" data-ta="aria-label:ask">
+    <li><button type="button" class="amber" data-act="ask"><b data-t="c1">Төсөл илгээх</b><small data-t="c1s">Төслийн материалаа илгээж, хариу авах</small></button></li>
+    <li><button type="button" data-act="dev"><b data-t="c2">AI хөгжүүлэлт</b><small data-t="c2s">Бизнесийн үйл ажиллагааг хиймэл оюунаар автоматжуулах</small></button></li>
+    <li><button type="button" data-act="team"><b data-t="c3">Төслийн баг</b><small data-t="c3s">Төлөвлөлтөөс хэрэгжүүлэлт хүртэлх удирдлага</small></button></li>
+    <li><button type="button" class="coral" data-act="magic"><b data-t="c4">Төслийн шалгалт өгөх</b><small data-t="c4s">Даалгавраа авч, төслөө бичээд илгээх</small></button></li>
+    <li><button type="button" class="violet" data-act="ai"><b data-t="c5">AI контент</b><small data-t="c5s">Хиймэл оюунаар бүтээсэн бичлэг, сурталчилгаа</small></button></li>
+    <li><button type="button" data-act="web"><b data-t="c6">Вэб, апп, систем</b><small data-t="c6s">Байгууллагын хэрэгцээнд нийцсэн IT шийдэл</small></button></li>
+    <li><button type="button" data-act="soon"><b data-t="c7">Багт нэгдэх</b><small data-t="c7s">Мэргэжилтэн, гүйцэтгэгчийн хамтын ажиллагаа</small></button></li>
+    <li><button type="button" data-act="soon"><b data-t="c8">Холбогдох</b><small data-t="c8s">Хөрөнгө оруулалт, түншлэлийн асуудал</small></button></li>
+  </ul>
+
+  <form class="send" id="form" novalidate aria-label="Төсөл илгээх" data-ta="aria-label:c1">
+    <div class="pick"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5M4 16v4h16v-4"/></svg><span id="picked" data-t="pick">Файлаа сонгох</span><input type="file" id="file" aria-label="Төслийн файл" data-ta="aria-label:file" aria-describedby="note" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"></div>
+    <div class="who"><input type="text" id="name" aria-label="Таны нэр" placeholder="Таны нэр" data-ta="aria-label:name placeholder:name" autocomplete="name" maxlength="60"><input type="email" id="mail" aria-label="Хариу авах мэйл" placeholder="Хариу авах мэйл" data-ta="aria-label:mail placeholder:mail" autocomplete="email" inputmode="email"></div>
+    <p id="note" role="status"></p>
+    <div class="pair"><button type="button" id="formBack" data-t="back">Буцах</button><button type="submit" class="main" id="go" data-t="done">Болсон</button></div>
+  </form>
+
+  <div class="sheet" id="sheet" aria-hidden="true"><svg viewBox="10 0 80 100"><path d="M75.5 35V20A10 10 0 0 0 65.5 10H29.5A10 10 0 0 0 19.5 20V82A8 8 0 0 0 34.3 86"/><path d="M34.3 86L56.2 48.3"/><path d="M56.2 48.3L80.5 90"/></svg><b id="sheetName"></b><i></i><i></i><i></i><i></i></div>
+
+  <div class="answer" id="answer" role="status"><h2 id="ansName"></h2><p id="ansText"></p><div class="pair"><button type="button" id="ansBack" data-t="back">Буцах</button><button type="button" class="main" id="ansSend" data-t="c1">Төсөл илгээх</button></div></div>
+  <button type="button" class="again" id="again" data-t="back">Буцах</button>
+  <div class="gift" id="gift"><button type="button" id="giftBack" data-t="back">Буцах</button><a class="main" id="giftTake" href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx" data-t="take">Татаж авах</a></div>
+
+  <!-- AI content: the company's films on one side of her, the models behind them on the other -->
+  <div class="reel" id="reel">
+    <ul class="tools" aria-label="Бидний ашигладаг AI загварууд" data-ta="aria-label:tools">
+      <li><button type="button" data-tool="seed20"><b>Seedance 2.0</b><small>ByteDance</small></button></li>
+      <li><button type="button" data-tool="seed26"><b>Seedance 2.6</b><small>ByteDance</small></button></li>
+      <li><button type="button" data-tool="happy"><b>HappyWan</b><small>Alibaba</small></button></li>
+      <li><button type="button" data-tool="opus"><b>Claude Opus 5.6</b><small>Anthropic</small></button></li>
+    </ul>
+    <p class="price"><b>20–25$</b><small data-t="price">30 секундийн дундаж, контентоос хамаарна</small></p>
+    <ul class="films" aria-label="Манай компанийн бичлэгүүд" data-ta="aria-label:films">
+      <li><button type="button" data-film="humid" data-for="brand"><video muted loop playsinline preload="none" poster="video/humid.jpg" data-src="video/humid-s.mp4" aria-hidden="true" tabindex="-1"></video><span><b data-t="f_humid">GoStore чийгшүүлэгч</b><small data-t="f_humids">Барааны сурталчилгаа</small></span></button></li>
+      <li><button type="button" data-film="robot" data-for="brand"><video muted loop playsinline preload="none" poster="video/robot.jpg" data-src="video/robot-s.mp4" aria-hidden="true" tabindex="-1"></video><span><b data-t="f_robot">GoStore робот</b><small data-t="f_robots">Брэндийн анимэйшн</small></span></button></li>
+      <li><button type="button" data-film="night" data-for="you"><video muted loop playsinline preload="none" poster="video/night.jpg" data-src="video/night-s.mp4" aria-hidden="true" tabindex="-1"></video><span><b data-t="f_night">Шөнийн аялал</b><small data-t="f_nights">Богино кино</small></span></button></li>
+      <li><button type="button" data-film="dinner" data-for="you"><video muted loop playsinline preload="none" poster="video/dinner.jpg" data-src="video/dinner-s.mp4" aria-hidden="true" tabindex="-1"></video><span><b data-t="f_dinner">Оройн хоол</b><small data-t="f_dinners">Богино кино</small></span></button></li>
+    </ul>
+    <div class="aims"><button type="button" data-aim="you" aria-pressed="false"><b data-t="aimYou">Хувь хүнд</b><small data-t="aimYous">Өөрийн түүхтэй кино, сошиал</small></button><button type="button" data-aim="brand" aria-pressed="false"><b data-t="aimBrand">Компани, байгууллагад</b><small data-t="aimBrands">Сурталчилгаа, танилцуулга</small></button><button type="button" class="out" id="reelBack" data-t="back">Буцах</button></div>
+  </div>
+
+  <div class="say" id="say" aria-live="polite"><p class="line"><span></span></p><p class="tap" data-t="tap" hidden>Alice-ийн хоолойг сонсох бол дэлгэц дээр дарна уу</p></div>
+
+  <div class="song" id="songCard">
+    <p class="wake" role="status" data-t="wake">Дарж дуутай үзээрэй</p>
+    <button type="button" id="toggle" aria-label="Дууг асаах" data-ta="aria-label:play"><i aria-hidden="true"></i></button>
+    <p><a href="https://soundcloud.com/wivmusic/i-love-u" target="_blank" rel="noopener">wiv, «i love u.»</a> <input type="range" id="volume" min="0" max="100" value="10" aria-label="Дууны чанга" data-ta="aria-label:volume"></p>
+    <iframe id="songFrame" title="wiv, «i love u.», SoundCloud" allow="autoplay; encrypted-media" data-src="https://w.soundcloud.com/player/?url=https%3A//soundcloud.com/wivmusic/i-love-u&amp;color=%23a24be0&amp;inverse=true&amp;auto_play=false&amp;show_user=true"></iframe>
+  </div>
 </header>
 
 <main>
-  <section class="hero" id="top" data-p="0" data-x=".2">
-    <div class="copy">
-      <h1 data-t="h1">Санааг ажилладаг систем болгоно</h1>
-      <p class="lead" data-t="sub">Төслийн санаа, төлөвлөлтийг тань AI хөгжүүлэлт, IT шийдлээр бодит ажил болгодог баг.</p>
-      <div class="ask">
-        <p id="said" role="status" data-t="hint">Манай үндсэн систем Alice. Түүнээс асуугаарай.</p>
-        <div class="row">
-          <button type="button" data-say="hello" data-t="q1">Та хэн бэ?</button>
-          <button type="button" data-say="what" data-t="q2">Юу хийдэг вэ?</button>
-          <button type="button" data-say="start" data-t="q3">Яаж эхлэх вэ?</button>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div id="services">
-    <section class="part right" data-p=".31" data-x="-.21"><div class="copy">
-      <h2 data-t="s1">AI хөгжүүлэлт</h2>
-      <p data-t="s1t">Байнга давтагддаг ажлыг хиймэл оюунд даатгаж, бизнесийн үйл ажиллагааг тань автоматжуулна.</p>
-    </div></section>
-    <section class="part right" data-p=".37" data-x="-.21"><div class="copy">
-      <h2 data-t="s2">Вэб, апп, систем</h2>
-      <p data-t="s2t">Байгууллагын тань хэрэгцээнд нийцсэн IT шийдлийг зохиож, бүтээнэ.</p>
-    </div></section>
-    <section class="part" data-p=".66" data-x=".2"><div class="copy">
-      <h2 data-t="s3">Төслийн баг</h2>
-      <p data-t="s3t">Төлөвлөлтөөс хэрэгжүүлэлт хүртэл төслийг тань удирдана.</p>
-    </div></section>
-    <section class="part" data-p=".72" data-x=".2"><div class="copy">
-      <h2 data-t="s4">AI контент</h2>
-      <p data-t="s4t">Хиймэл оюунаар бичлэг, сурталчилгаа бүтээнэ. 30 секунд нь дунджаар 20–25$, контентоосоо хамаарна.</p>
-    </div></section>
-  </div>
-
-  <section class="work" id="work" data-p=".80" data-x=".1" data-dim="0" data-span>
-    <h2 data-t="w">AI-аар бүтээсэн бичлэгүүд</h2>
-    <ul>
-      <li><button type="button" data-film="humid"><video muted loop playsinline preload="none" poster="video/humid.jpg" data-src="video/humid-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f1">GoStore чийгшүүлэгч</b><span data-t="f1t">Барааны сурталчилгаа</span></button></li>
-      <li><button type="button" data-film="robot"><video muted loop playsinline preload="none" poster="video/robot.jpg" data-src="video/robot-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f2">GoStore робот</b><span data-t="f2t">Брэндийн анимэйшн</span></button></li>
-      <li><button type="button" data-film="night"><video muted loop playsinline preload="none" poster="video/night.jpg" data-src="video/night-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f3">Шөнийн аялал</b><span data-t="f3t">Богино кино</span></button></li>
-      <li><button type="button" data-film="dinner"><video muted loop playsinline preload="none" poster="video/dinner.jpg" data-src="video/dinner-s.mp4" aria-hidden="true" tabindex="-1"></video><b data-t="f4">Оройн хоол</b><span data-t="f4t">Богино кино</span></button></li>
+  <section class="section" id="work">
+    <h2 data-t="w">Бид юу хийдэг вэ</h2>
+    <p class="lead" data-t="wl">Нэг багт төсөл бичдэг, код бичдэг хүмүүс хамт суудаг. Тиймээс санаанаас эхлээд ажиллаж буй бүтээгдэхүүн хүртэл нэг дороос гарна.</p>
+    <ul class="work">
+      <li><h3 data-t="w1">AI хөгжүүлэлт</h3><p data-t="w1p">Хиймэл оюун дээр суурилсан туслах, автоматжуулалт, ухаалаг систем хөгжүүлнэ. Байгаа ажлын урсгалд тань AI-г холбож өгнө.</p></li>
+      <li><h3 data-t="w2">IT баг</h3><p data-t="w2p">Вэб сайт, апп, платформ, дотоод систем хийж, ашиглалтад оруулсны дараа ч ажиллагааг нь хариуцна.</p></li>
+      <li><h3 data-t="w3">Төсөл, шинэ санаа</h3><p data-t="w3p">Шинэ санааг төсөл болгон бичиж, тооцоолж, багаараа хэрэгжүүлнэ.</p></li>
     </ul>
   </section>
-
-  <section class="part right send" id="send" data-p="1" data-x="-.21"><div class="copy">
-    <h2 data-t="c">Төслөө илгээгээрэй</h2>
-    <p data-t="ct">Баг маань уншаад, мэйлээр тань хариулна.</p>
-    <form id="form" novalidate>
-      <label><span data-t="fn">Таны нэр</span><input type="text" id="name" autocomplete="name" maxlength="60"></label>
-      <label><span data-t="fm">Хариу авах мэйл</span><input type="email" id="mail" autocomplete="email" inputmode="email"></label>
-      <div class="file"><input type="file" id="file" aria-describedby="note" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip,.jpg,.jpeg,.png"><label for="file" id="picked" data-t="pick">Төслийн файлаа сонгох</label></div>
-      <p id="note" role="status" data-t="kinds">PDF, Word, Excel, PowerPoint, ZIP. 10 MB хүртэл.</p>
-      <button type="submit" id="go" data-t="go">Төсөл илгээх</button>
-    </form>
-    <p class="test"><span data-t="test">Төсөл бичигчийн шалгалт өгөх үү? Даалгавраа аваад, бичсэн төслөө энд илгээнэ.</span> <a href="files/tusul-daalgavar.docx" download="Төсөл бичигчийн даалгавар.docx" data-t="get">Даалгавар татах</a></p>
-  </div></section>
+  <section class="section next">
+    <h2 data-t="n">Дараагийн алхам бол AI дээр суурилсан өөрийн бүтээгдэхүүн</h2>
+    <p class="lead" data-t="np">Захиалгат ажлаас гадна бид хиймэл оюунаар ажилладаг бүтээгдэхүүнээ өөрсдөө гаргахаар ажиллаж байна. Эхний бүтээгдэхүүнүүдийг энэ хуудсанд танилцуулна.</p>
+  </section>
+  <section class="section contact" id="contact">
+    <h2 data-t="k">Хамтарч ажиллах уу?</h2>
+    <p class="lead" data-t="kl">Төсөл, систем, AI шийдлийн талаар ярилцъя.</p>
+    <button type="button" class="main" id="contactSend" data-t="c1">Төсөл илгээх</button>
+  </section>
 </main>
 
-<footer><p>Ridgeframe Systems <span data-t="llc">ХХК</span></p><p>© 2026</p></footer>
+<footer><p data-t="company">© 2026 Ridgeframe Systems ХХК</p><p class="credit"><span data-t="cSong">Дуу:</span> wiv, «i love u.» (<a href="https://soundcloud.com/wivmusic" rel="noopener">SoundCloud</a>). <span data-t="cVoice">Alice-ийн хоолой:</span> <a href="https://elevenlabs.io" rel="noopener">ElevenLabs</a>.</p></footer>
 
-<dialog id="cinema" aria-labelledby="filmName"><video id="film" controls playsinline></video><div><p id="filmName"></p><button type="button" id="shut" data-t="shut">Хаах</button></div></dialog>
-<noscript><style>#still{display:block!important}.copy{opacity:1!important}</style></noscript>
-<script src="words.js?v=2"></script>
-<script src="alice.js?v=2"></script>
-<script src="main.js?v=2"></script>
+<div class="about" id="about" role="dialog" aria-modal="true" aria-labelledby="aboutName"><div class="leaf" id="leaf"><h2 id="aboutName"></h2><p class="by" id="aboutBy"></p><p id="aboutText"></p><button type="button" class="main" id="aboutBack" data-t="back">Буцах</button></div></div>
+<div class="cinema" id="cinema" role="dialog" aria-modal="true" aria-labelledby="cineName">
+  <div class="screen" id="screen"><video id="cineVideo" controls playsinline preload="auto"></video><p class="fault" id="cineFault" role="alert" data-t="cineFault" hidden>Бичлэг нээгдсэнгүй. Интернэтээ шалгаад дахин дараарай.</p></div>
+  <div class="foot"><p id="cineName"></p><button type="button" id="cineShut" data-t="back">Буцах</button></div>
+</div>
+
+<noscript><style>#still{display:block!important}</style></noscript>
+<script src="lines.js?v=3"></script>
+<script src="words.js?v=3"></script>
+<script src="alice.js?v=3"></script>
+<script src="song.js?v=3"></script>
+<script src="dust.js?v=3"></script>
+<script src="main.js?v=3"></script>
 </body>
 </html>

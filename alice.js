@@ -87,41 +87,39 @@ void main(){
     if (lo && hi && hi.i - lo.i <= (reel.flow ? 4 : 1)) return [lo, hi, hi === lo ? 0 : (x - lo.i) / (hi.i - lo.i)]; return null;
   };
 
-  /* ---- where the visitor is: each section says how far the walk has come and where she stands ---- */
-  const spots = [...document.querySelectorAll('[data-p]')].map((el) => ({ el, p: +el.dataset.p, x: +el.dataset.x, dim: +(el.dataset.dim ?? 1), span: "span" in el.dataset })); let keys = [], narrow = false;
+  /* ---- where she stands: the page asks for a place (p: how far along the camera walk, x and y: moved by this share of the page), and she goes there ---- */
+  let narrow = false; const goal = { p: 0, x: 0.1, y: 0, dim: 1 }; out.go = (to) => Object.assign(goal, to); out.look = (x) => { out.eye = x; }; out.charge = 0;
   const measure = () => {
-    const r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (innerWidth * innerHeight))), h = canvas.clientHeight, w = canvas.clientWidth; canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); gl.viewport(0, 0, canvas.width, canvas.height);
-    narrow = matchMedia('(max-width: 800px), (max-aspect-ratio: 1/1)').matches; const max = document.documentElement.scrollHeight - innerHeight;
-    keys = spots.flatMap((s) => { const b = s.el.getBoundingClientRect(), top = b.top + scrollY; if (s.span) return [{ ...s, y: top - innerHeight * 0.45 }, { ...s, y: top + b.height - innerHeight * 0.75 }]; if (s.p === 0) return [{ ...s, y: 0 }]; if (s.p === 1) return [{ ...s, y: Math.min(max, top - innerHeight * 0.12) }];
-      const mid = top + b.height / 2 - innerHeight / 2; return [{ ...s, y: mid - innerHeight * 0.24 }, { ...s, y: mid + innerHeight * 0.12 }]; /* she is in place before the words arrive, and waits while they are read */ });
+    const w = canvas.clientWidth, h = canvas.clientHeight, r = Math.min(devicePixelRatio || 1, 2, Math.sqrt(4.2e6 / (w * h))); canvas.width = Math.round(w * r); canvas.height = Math.round(h * r); gl.viewport(0, 0, canvas.width, canvas.height);
+    narrow = matchMedia('(max-width: 800px), (max-aspect-ratio: 1/1)').matches;
   };
-  const at = (y) => { let a = keys[0], b = a; for (const k of keys) { if (k.y <= y) a = b = k; else { b = k; break; } } const f = a === b ? 0 : ease(clamp((y - a.y) / (b.y - a.y))); const m = (n) => a[n] + (b[n] - a[n]) * f; return { p: m('p'), x: m('x'), dim: m('dim') }; };
-  new ResizeObserver(measure).observe(document.body); addEventListener('resize', measure);
+  new ResizeObserver(measure).observe(canvas); addEventListener('resize', measure);
 
-  let aim = null; const seen = { p: 0, x: 0.2, dim: 1, yaw: 20, wait: 0 }, lev = [0, 0, 0], woke = { from: 0 }; let last = 0, dir = 1, shown = null, dark = false;
+  let aim = null; const seen = { p: 0, x: 0.1, y: 0, dim: 1, yaw: 20, wait: 0, v: 0 }, lev = [0, 0, 0], woke = { from: 0 }; let last = 0, dir = 1, shown = null, dark = false;
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim = e.clientX / innerWidth; }, { passive: true }); document.addEventListener('pointerleave', () => { aim = null; });
   addEventListener('touchstart', (e) => { aim = e.touches[0].clientX / innerWidth; clearTimeout(woke.t); woke.t = setTimeout(() => { aim = null; }, 2600); }, { passive: true });
   const bump = (t, a, w) => { const x = (t - a) / w; return x < 0 ? 0 : x < 0.18 ? ease(x / 0.18) : Math.exp(-(x - 0.18) * 2.4); };
 
   const frame = (now) => {
     requestAnimationFrame(frame); if (document.hidden) return;
-    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const T = now / 1000, k = (r) => 1 - Math.exp(-dt * r), still_ = calm.matches, y = scrollY, goal = at(y), wasYaw = seen.yaw;
-    const quick = still_ ? 1 : k(6.5), was = seen.p; const inTurn = seen.p < 0.0035 && (goal.p < 0.0035 || Math.abs(seen.yaw - 20) > 0.15);
+    const dt = Math.min(0.05, (now - last) / 1000 || 0.016); last = now; const T = now / 1000, k = (r) => 1 - Math.exp(-dt * r), still_ = calm.matches, wasYaw = seen.yaw; if (scrollY > canvas.clientHeight) return;   // she is above the page now
+    const quick = still_ ? 1 : k(3.4), was = seen.p; const inTurn = seen.p < 0.0035 && (goal.p < 0.0035 || Math.abs(seen.yaw - 20) > 0.15);
     // the head comes back to the middle before the walk begins
-    let yaw = 20; if (goal.p < 0.0035 && seen.p < 0.0035 && !still_) yaw = 20 + (aim === null ? Math.sin(T * 0.55) * 5 + Math.sin(T * 0.23) * 3 : clamp(((aim - 0.5 - (narrow ? 0 : seen.x)) * (narrow ? 1.2 : 1.05)), -0.62, 0.62) * 30) + (out.speaking ? Math.sin(T * 2.1) * 2.2 + (lev[0] - 0.4) * 1.5 : 0);
+    let yaw = 20; if (goal.p < 0.0035 && seen.p < 0.0035 && !still_) yaw = 20 + (out.eye != null ? clamp(out.eye, -1, 1) * 17 : aim === null ? Math.sin(T * 0.55) * 5 + Math.sin(T * 0.23) * 3 : clamp(((aim - 0.5 - (narrow ? 0 : seen.x)) * (narrow ? 1.2 : 1.05)), -0.62, 0.62) * 30) + (out.speaking ? Math.sin(T * 2.1) * 2.2 + (lev[0] - 0.4) * 1.5 : 0);
     seen.yaw += (clamp(yaw, 0, 40) - seen.yaw) * (still_ ? 1 : k(goal.p < 0.0035 ? 3.6 : 16)); const centred = Math.abs(seen.yaw - 20) <= 0.15; if (!inTurn) seen.yaw = 20;
-    if (goal.p < 0.0035 || seen.p > 0.0035 || centred) seen.p += (goal.p - seen.p) * quick; if (Math.abs(goal.p - seen.p) < 0.0004) seen.p = goal.p;
-    seen.x += (goal.x - seen.x) * quick; seen.dim += (goal.dim - seen.dim) * quick; if (Math.abs(seen.p - was) > 1e-5) dir = Math.sign(seen.p - was);
+    if (goal.p < 0.0035 || seen.p > 0.0035 || centred) { const want = clamp((goal.p - seen.p) * 3.6, -0.5, 0.5); seen.v += (want - seen.v) * k(6); if (still_) seen.p = goal.p; else seen.p = clamp(seen.p + seen.v * dt); } else seen.v = 0; if (Math.abs(goal.p - seen.p) < 0.0004) { seen.p = goal.p; seen.v = 0; }
+    seen.x += (goal.x - seen.x) * quick; seen.y += (goal.y - seen.y) * quick; seen.dim += (goal.dim - seen.dim) * quick; if (Math.abs(seen.p - was) > 1e-5) dir = Math.sign(seen.p - was);
     const reel = inTurn ? turn : walk, x = inTurn ? (seen.yaw / 40) * 24 : seen.p * 72; plan(reel, x, inTurn ? Math.sign(yaw - seen.yaw) : dir);
     let got = pair(reel, x); if (got) { shown = [reel, got]; seen.wait = 0; } else { seen.wait += dt; if (!inTurn) seen.p = was; else seen.yaw = wasYaw; if (seen.wait > 0.9) { const s = slots.filter((q) => q.reel === reel).sort((p, q) => Math.abs(p.i - x) - Math.abs(q.i - x))[0]; if (s) shown = [reel, [s, s, 0]]; if (!inTurn) seen.p = goal.p; } }   // she waits a moment for a late picture, she never jumps
     if (!shown || shown[1][0].reel !== shown[0] || shown[1][1].reel !== shown[0]) return; const [from, [a, b, f]] = shown; a.used = b.used = tick; if (!woke.from) { woke.from = T; if (still_) woke.from = T - 9; }
     // waking: one lamp after another in the dark, then the studio light comes up
     const w = T - woke.from, light = ease(clamp((w - 1.55) / 1.7)); if (w > 1.9 && !out.awake) { out.awake = true; root.classList.remove('waking'); }
     const rest = 0.40 + 0.05 * Math.sin(T * 1.3) * (still_ ? 0 : 1);
-    for (let i = 0; i < 3; i++) { const calmv = rest * ease(clamp((w - 1.2) / 1.2)), g = out.speaking ? 0.08 + out.bands[i] * 1.75 : Math.max(calmv, w < 2.6 ? 1.15 * bump(w, 0.25 + i * 0.42, 1.0) : 0); lev[i] += (g - lev[i]) * (still_ && !out.speaking ? 1 : k(g > lev[i] ? 38 : 13)); }
+    for (let i = 0; i < 3; i++) { const calmv = rest * ease(clamp((w - 1.2) / 1.2)), g = out.speaking ? 0.08 + out.bands[i] * 1.75 : Math.max(calmv, w < 2.6 ? 1.15 * bump(w, 0.25 + i * 0.42, 1.0) : 0) + out.charge * (1 + 0.35 * Math.sin(T * 21 + i * 2.1)); lev[i] += (g - lev[i]) * (still_ && !out.speaking ? 1 : k(g > lev[i] ? 38 : 13)); }
     if (seen.dim < 0.004) { if (!dark) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); dark = true; } return; } dark = false;   // nothing to draw behind the films
     const W = canvas.width, H = canvas.height, r = W / canvas.clientWidth, bob = still_ ? 0 : Math.sin(T * 0.9) * H * 0.0025; let bh, bx, by;
-    if (narrow) { bh = Math.min(W * 1.12 / 0.8, H * 0.74); bx = W / 2 - bh * 0.4; by = 54 * r + bob; } else { bh = H * 1.02; bx = W * (0.5 + seen.x) - bh * 0.4; by = H * 0.02 + bob; }
+    if (narrow) { bh = Math.min(W * 1.12 / 0.8, H * 0.62); bx = W * (0.5 + seen.x * 0.3) - bh * 0.4; by = 44 * r + bob; } else { bh = H * 1.02; bx = W * (0.5 + seen.x) - bh * 0.4; by = H * (0.02 + seen.y) + bob; }
+    out.face = [(bx + bh * 0.4) / r, (by + bh * 0.42) / r];                    // the logo on her face, in the page's own pixels
     [a.tex[0], a.tex[1], b.tex[0], b.tex[1]].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, from.tex ?? null);
     gl.uniform1i(U.A0, 0); gl.uniform1i(U.L0, 1); gl.uniform1i(U.A1, 2); gl.uniform1i(U.L1, 3); gl.uniform1i(U.F, 4); gl.uniform4fv(U.cA0, from.crop[a.i][0]); gl.uniform4fv(U.cL0, from.crop[a.i][1]); gl.uniform4fv(U.cA1, from.crop[b.i][0]); gl.uniform4fv(U.cL1, from.crop[b.i][1]);
     const gap = from.flow ? b.i - a.i : 0; gl.uniform4f(U.mv, gap * (from.scale?.[a.i] ?? 0), gap * (from.scale?.[b.i] ?? 0), a.i, b.i); gl.uniform1f(U.mixv, f);
