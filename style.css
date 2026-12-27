@@ -117,5 +117,9 @@ footer { width: var(--wrap); margin-inline: auto; border-top: 1px solid #fff3; p
   .price { left: 1rem; right: 1rem; bottom: auto; top: calc(var(--stage) + .4rem); width: auto; padding: .6rem 1.1rem; } .price b { font-size: 1.4rem; } .aims { left: 1rem; right: 1rem; bottom: auto; top: calc(var(--stage) + 5.2rem); translate: 0 12px; display: grid; grid-template-columns: 1fr 1fr; } .aims.on { translate: 0 0; } .aims button { white-space: normal; padding: .4rem .8rem; } .aims b { font-size: .92rem; } .aims .out { min-height: 46px; justify-self: start; padding-inline: 1.4rem; }
   .screen { width: min(94vw, calc((100svh - 12rem) * var(--ar, 1.778))); } .work li { grid-template-columns: 1fr; }
 }
-@media (max-width: 800px) and (max-height: 700px) { :root { --stage: 50svh; } .sheet { scale: .6; top: calc(var(--stage) - 4rem); } .say .line { font-size: 1rem; } .choices button, .choices li:nth-child(even) button { min-height: 44px; padding-block: .2rem; } .choices { gap: .4rem; } .aims small { display: none; } .copy h1 { font-size: 1.65rem; } .copy p { font-size: .95rem; } .aims button { min-height: 46px; } .aims { top: calc(var(--stage) + 4.9rem); } }
+@media (max-width: 800px) and (max-height: 700px) { :root { --stage: 50svh; } .board { top: calc(var(--stage) - 5.4rem); } .sheet { scale: .6; top: calc(var(--stage) - 4rem); } .say .line { font-size: 1rem; } .choices button, .choices li:nth-child(even) button { min-height: 44px; padding-block: .2rem; } .choices { gap: .4rem; } .aims small { display: none; } .copy h1 { font-size: 1.65rem; } .copy p { font-size: .95rem; } .aims button { min-height: 46px; } .aims { top: calc(var(--stage) + 4.9rem); } }
 @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } *, *::before, *::after { transition-duration: .01ms !important; animation: none !important; } }
+
+/* on a tablet the words stay clear of the song card */
+@media (min-width: 1001px) and (max-width: 1250px) { .say .line { max-width: calc(100vw - 37rem); margin-inline: auto; } }
+@media (min-width: 801px) and (max-width: 1000px) { .say { bottom: 7rem; } }

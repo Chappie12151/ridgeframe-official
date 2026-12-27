@@ -11,7 +11,7 @@ const Alice = (() => {
   /* ---- pictures: one file per set, the most needed pictures first ---- */
   const need = innerHeight * Math.min(devicePixelRatio || 1, 2) * (innerWidth < 800 ? 0.6 : 1), size = need > 1150 && innerWidth >= 800 && (navigator.deviceMemory ?? 8) >= 4 ? 'l' : 'm', SLOTS = size === 'l' ? 14 : 13;
   class Reel {
-    constructor(name, n) { this.name = name; this.n = n; this.blobs = new Array(n); this.crop = []; this.busy = new Set(); this.maps = new Map(); this.load(`robot/${name}-${size}.bin`); this.moves(`robot/${name}-flow.bin`); }
+    constructor(name, n, first) { this.name = name; this.n = n; this.blobs = new Array(n); this.crop = []; this.busy = new Set(); this.maps = new Map(); const go = () => { if (first && !first.full) { setTimeout(go, 150); return; } this.load(`alice/${name}-${size}.bin`); this.moves(`alice/${name}-flow.bin`); }; go(); }
     async load(url, tries = 3) {
       try {
         const r = await fetch(url); if (!r.ok) throw new Error(r.status);
@@ -38,7 +38,7 @@ const Alice = (() => {
       } catch { this.flow = false; }
     }
   }
-  const turn = new Reel('turn', 25), walk = new Reel('walk', 73);
+  const turn = new Reel('turn', 25), walk = new Reel('walk', 73, turn);   // the camera walk comes after the pictures she needs at once
 
   /* ---- drawing ---- */
   const VS = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0,1);}';
@@ -119,7 +119,7 @@ void main(){
     if (seen.dim < 0.004) { if (!dark) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); dark = true; } return; } dark = false;   // nothing to draw behind the films
     const W = canvas.width, H = canvas.height, r = W / canvas.clientWidth, bob = still_ ? 0 : Math.sin(T * 0.9) * H * 0.0025; let bh, bx, by;
     if (narrow) { bh = Math.min(W * 1.12 / 0.8, H * 0.62); bx = W * (0.5 + seen.x * 0.3) - bh * 0.4; by = 44 * r + bob; } else { bh = H * 1.02; bx = W * (0.5 + seen.x) - bh * 0.4; by = H * (0.02 + seen.y) + bob; }
-    out.face = [(bx + bh * 0.4) / r, (by + bh * 0.42) / r];                    // the logo on her face, in the page's own pixels
+    out.face = [(bx + bh * 0.381) / r, (by + bh * 0.606) / r];                  // the logo on her chest, in the page's own pixels
     [a.tex[0], a.tex[1], b.tex[0], b.tex[1]].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, from.tex ?? null);
     gl.uniform1i(U.A0, 0); gl.uniform1i(U.L0, 1); gl.uniform1i(U.A1, 2); gl.uniform1i(U.L1, 3); gl.uniform1i(U.F, 4); gl.uniform4fv(U.cA0, from.crop[a.i][0]); gl.uniform4fv(U.cL0, from.crop[a.i][1]); gl.uniform4fv(U.cA1, from.crop[b.i][0]); gl.uniform4fv(U.cL1, from.crop[b.i][1]);
     const gap = from.flow ? b.i - a.i : 0; gl.uniform4f(U.mv, gap * (from.scale?.[a.i] ?? 0), gap * (from.scale?.[b.i] ?? 0), a.i, b.i); gl.uniform1f(U.mixv, f);

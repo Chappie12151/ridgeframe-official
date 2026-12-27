@@ -16,7 +16,7 @@ const Scene = (() => {
   let met = false, toured = false; try { met = localStorage.getItem('rf-met') === '1'; toured = sessionStorage.getItem('rf-toured') === '1'; } catch { /* storage can be switched off */ }
   let greeting = 'hello';
 
-  /* ---- her voice: three bands of the sound drive the three lamps on her face. If the browser holds the sound back, the words and lamps carry on and a tap brings the voice ---- */
+  /* ---- her voice: three bands of the sound drive the three lamps of her logo. If the browser holds the sound back, the words and lamps carry on and a tap brings the voice ---- */
   const say = $('say'), line = say.querySelector('.line span'), tap = say.querySelector('.tap');
   let ctx = null, ana, data, source = null, shown = -1; const clips = new Map(), roof = [0.2, 0.2, 0.2], v = { words: null, said: null, sec: -1, heard: false };
   const wake = () => {
@@ -95,7 +95,7 @@ const Scene = (() => {
     if (what === 'ai') s.quick = toured; if (what === 'magic') s.taken = 0; act(what);
   });
   const face = () => { const h = hero.getBoundingClientRect(), f = Alice.face ?? [h.width / 2, h.height * 0.42]; return [h.left + f[0], h.top + f[1]]; };
-  // the pressed window flies into the light on her face; whatever comes next grows out of the same light
+  // the pressed window flies into the light of her logo; whatever comes next grows out of the same light
   const drink = (n, long = 760) => {
     const r = n.getBoundingClientRect(), [x, y] = face(), dx = x - r.left - r.width / 2, dy = y - r.top - r.height / 2;
     n.animate([{ transform: 'none', filter: 'none', opacity: 1 }, { filter: 'brightness(1.5)', opacity: 1, offset: 0.35 }, { transform: `translate(${dx}px, ${dy}px) scale(.05)`, filter: 'brightness(3) blur(6px)', opacity: 0 }], { duration: calm ? 1 : long, easing: 'cubic-bezier(.55,0,.6,1)', fill: 'forwards' }); setTimeout(() => { s.flash = 1; }, calm ? 0 : long * 0.82);
@@ -192,14 +192,14 @@ const Scene = (() => {
   const play = () => {
     const L = lines();
     if (s.act === 'ask') {
-      once('pick', 0, pick); once('place', 0.35, () => Alice.go({ ...MIDDLE, y: -0.1 })); once('give', 0.95, () => { load('done'); speak('give'); });
+      once('pick', 0, pick); once('place', 0.35, () => Alice.go(MIDDLE)); once('give', 0.95, () => { load('done'); speak('give'); });
       once('form', 1.05, () => { greet(); form.classList.add('open'); born(form); });
     } else if (s.act === 'read') {
       once('take', 0, () => { hush(); form.classList.remove('open'); showSheet(s.sent); }); once('eat', 1.15, () => { sheet.classList.remove('open'); s.gone = true; drink(sheet, 700); });
       once('talk', 1.3, () => speak('done')); once('end', 1.3 + L.done.long + 0.3, () => { $('again').classList.add('open'); $('again').focus({ preventScroll: true }); });
       const n = s.at - 1.9; if (n > 0 && n < 1.6) s.flash = Math.max(s.flash, 0.35 + 0.35 * Math.sin(n * 16));
     } else if (s.act === 'magic') {
-      const spell = 0.75 + L.magic.lines[1][0]; once('pick', 0, pick); once('place', 0.4, () => Alice.go({ ...MIDDLE, y: -0.1 })); once('say', 0.75, () => speak('magic'));
+      const spell = 0.75 + L.magic.lines[1][0]; once('pick', 0, pick); once('place', 0.4, () => Alice.go(MIDDLE)); once('say', 0.75, () => speak('magic'));
       if (s.at > spell && s.at < spell + 1.5) s.flash = Math.max(s.flash, (s.at - spell) / 1.3); once('sheet', spell + 1.45, () => showSheet(t('sheet')));
       once('gift', 0.75 + L.magic.lines[2][0] + 1.3, () => { $('gift').classList.add('open'); $('giftTake').focus({ preventScroll: true }); });
       if (s.taken && s.at > Math.max(s.taken + 1.4, 0.75 + L.magic.long + 0.6)) home();
