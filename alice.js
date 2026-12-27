@@ -1,6 +1,7 @@
 /* Alice on the page. She is drawn from pictures rendered in Blender: 25 turns of the head and 73 steps of a camera walk.
    Every picture comes with a map of how each point moves to the next one, so the page can draw any moment in between and she moves without steps.
-   Each step has two pictures, her in studio light and the light of her three lamps alone, so the lamps can follow her voice live. */
+   Each step has two pictures, her in studio light and the light of her three lamps alone, so the lamps can follow her voice live,
+   and a small sheet with her mouth opening and her lids closing in four steps, so she can talk and blink from every side. */
 const Alice = (() => {
   const canvas = document.getElementById('stage'), still = document.getElementById('still'), root = document.documentElement;
   const calm = matchMedia('(prefers-reduced-motion: reduce)'), clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x)), ease = (t) => t * t * (3 - 2 * t);
@@ -11,7 +12,7 @@ const Alice = (() => {
   /* ---- pictures: one file per set, the most needed pictures first ---- */
   const need = innerHeight * Math.min(devicePixelRatio || 1, 2) * (innerWidth < 800 ? 0.6 : 1), size = need > 1150 && innerWidth >= 800 && (navigator.deviceMemory ?? 8) >= 4 ? 'l' : 'm', SLOTS = size === 'l' ? 14 : 13;
   class Reel {
-    constructor(name, n, first) { this.name = name; this.n = n; this.blobs = new Array(n); this.crop = []; this.busy = new Set(); this.maps = new Map(); const go = () => { if (first && !first.full) { setTimeout(go, 150); return; } this.load(`alice/${name}-${size}.bin`); this.moves(`alice/${name}-flow.bin`); }; go(); }
+    constructor(name, n, first) { this.name = name; this.n = n; this.blobs = new Array(n); this.crop = []; this.face = []; this.busy = new Set(); this.maps = new Map(); const go = () => { if (first && !first.full) { setTimeout(go, 150); return; } this.load(`human/${name}-${size}.bin`); this.moves(`human/${name}-flow.bin`); }; go(); }
     async load(url, tries = 3) {
       try {
         const r = await fetch(url); if (!r.ok) throw new Error(r.status);
@@ -20,12 +21,12 @@ const Alice = (() => {
         for (;;) {
           const { done, value } = await rd.read(); if (done) break; parts.push(value); have += value.length;
           if (!head) { if (!at && have >= 4) at = new DataView(take(4).buffer).getUint32(0, true); if (at && have >= at) head = JSON.parse(new TextDecoder().decode(take(at))); }
-          while (head && k < head.order.length && have >= head.sizes[2 * k] + head.sizes[2 * k + 1]) {
-            const i = head.order[k], b = [0, 1].map((q) => new Blob([take(head.sizes[2 * k + q])], { type: 'image/webp' })); this.crop[i] = [head.crop[2 * k], head.crop[2 * k + 1]]; this.blobs[i] = b; k++;
+          while (head && k < head.order.length && have >= head.sizes[3 * k] + head.sizes[3 * k + 1] + head.sizes[3 * k + 2]) {
+            const i = head.order[k], b = [0, 1, 2].map((q) => new Blob([take(head.sizes[3 * k + q])], { type: 'image/webp' })); this.crop[i] = [head.crop[2 * k], head.crop[2 * k + 1]]; this.face[i] = new Float32Array([...head.face[k], 0]); this.blobs[i] = b; k++;
           }
         }
         if (!head || k < head.order.length) throw new Error('short'); this.full = true;
-      } catch (e) { if (tries > 0) setTimeout(() => this.load(url, tries - 1), 1500); else { this.full = true; if (!this.blobs.some(Boolean)) out.fail?.(); } }
+      } catch (e) { if (tries > 0) setTimeout(() => this.load(url, tries - 1), 1500); else { this.full = true; if (this.name === 'turn' && !this.blobs.some(Boolean)) out.fail?.(); } }
     }
     async moves(url) {                                         // the maps of movement, one layer for each picture
       try {
@@ -43,11 +44,21 @@ const Alice = (() => {
   /* ---- drawing ---- */
   const VS = '#version 300 es\nin vec2 p;out vec2 q;void main(){q=p*.5+.5;gl_Position=vec4(p,0,1);}';
   const FS = `#version 300 es
-precision highp float;precision highp sampler2DArray;in vec2 q;out vec4 o;uniform sampler2D A0,A1,L0,L1;uniform sampler2DArray F;uniform vec4 cA0,cA1,cL0,cL1;uniform vec4 mv;uniform float mixv,studio,power,t;uniform vec3 lev;uniform vec4 box;uniform vec2 res;
+precision highp float;precision highp sampler2DArray;in vec2 q;out vec4 o;uniform sampler2D A0,A1,L0,L1,P0,P1;uniform vec4 f0[3],f1[3];uniform vec2 say;uniform sampler2DArray F;uniform vec4 cA0,cA1,cL0,cL1;uniform vec4 mv;uniform float mixv,studio,power,t;uniform vec3 lev;uniform vec4 box;uniform vec2 res;
 const vec3 C1=vec3(.361,.070,.745),C2=vec3(1.,.078,.112),C3=vec3(1.,.407,.027);
 vec3 srgb(vec3 c){c=max(c,0.);return mix(c*12.92,1.055*pow(c,vec3(1./2.4))-.055,step(.0031308,c));}
 float hash(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}
 vec4 pic(sampler2D s,vec4 c,vec2 u){vec2 k=(u-c.xy)/c.zw,e=step(vec2(0.),k)*step(k,vec2(1.));return texture(s,k,-.6)*e.x*e.y;}
+// her mouth or her lids from the small sheet, laid over the picture with a soft edge
+vec4 over(sampler2D s,vec4 b,vec4 place,float v,vec2 u,vec4 was){
+  vec2 k=(u-b.xy)/b.zw;if(v<=0.||k.x<=0.||k.y<=0.||k.x>=1.||k.y>=1.)return was;
+  vec2 e=smoothstep(vec2(0.),vec2(.09),k)*smoothstep(vec2(0.),vec2(.09),1.-k);k=clamp(k,.006,.994);float i=min(floor(v),3.);
+  vec4 hi=textureLod(s,vec2((i+k.x)*place.x,place.y+k.y*place.z),0.),lo=i<1.?was:textureLod(s,vec2((i-1.+k.x)*place.x,place.y+k.y*place.z),0.);
+  return mix(was,mix(lo,hi,v-i),e.x*e.y);
+}
+vec4 her(sampler2D s,vec4 c,sampler2D p,vec4 f[3],vec2 u){
+  vec4 v=pic(s,c,u);v=over(p,f[0],vec4(f[2].x,0.,f[2].y,0.),say.x,u,v);return over(p,f[1],vec4(f[2].z,f[2].y,1.-f[2].y,0.),say.y,u,v);
+}
 void main(){
   vec2 px=vec2(q.x,1.-q.y)*res,uv=(px-box.xy)/box.zw;vec3 col=vec3(0.);
   vec2 g=(uv-vec2(.5,.36))*vec2(1.,1.25);float d=length(g);float hot=dot(lev,vec3(.34));
@@ -55,7 +66,7 @@ void main(){
   col+=tone*(.013*studio+.026*hot)*exp(-d*d*3.2);
   // where this point of her was in the picture before, and where it will be in the one after
   vec2 a=uv,b=uv;if(mixv>0.)for(int i=0;i<4;i++){a=uv-mixv*mv.x*texture(F,vec3(a,mv.z)).zw;b=uv-(1.-mixv)*mv.y*texture(F,vec3(b,mv.w)).xy;}
-  vec4 s=mix(pic(A0,cA0,a),pic(A1,cA1,b),mixv);vec3 l=mix(pic(L0,cL0,a).rgb,pic(L1,cL1,b).rgb,mixv);
+  vec4 s=mix(her(A0,cA0,P0,f0,a),her(A1,cA1,P1,f1,b),mixv);vec3 l=mix(pic(L0,cL0,a).rgb,pic(L1,cL1,b).rgb,mixv);
   float m=smoothstep(1.,.80,uv.y)*smoothstep(0.,.03,uv.x)*smoothstep(1.,.97,uv.x)*step(0.,uv.y);
   vec3 e=C1*l.r*lev.x+C2*l.g*lev.y+C3*l.b*lev.z;float w=max(max(e.r,e.g),e.b);e+=max(0.,w-.55)*.28;
   col=col*(1.-s.a*m)+(s.rgb*studio*1.12+e)*m;
@@ -64,10 +75,10 @@ void main(){
   const prog = gl.createProgram();
   for (const [k, s] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, FS]]) { const x = gl.createShader(k); gl.shaderSource(x, s); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(x)); gl.attachShader(prog, x); }
   gl.linkProgram(prog); gl.useProgram(prog); gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW); gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
-  const U = Object.fromEntries(['A0', 'A1', 'L0', 'L1', 'F', 'cA0', 'cA1', 'cL0', 'cL1', 'mv', 'mixv', 'studio', 'power', 't', 'lev', 'box', 'res'].map((n) => [n, gl.getUniformLocation(prog, n)]));
+  const U = Object.fromEntries(['A0', 'A1', 'L0', 'L1', 'F', 'cA0', 'cA1', 'cL0', 'cL1', 'mv', 'mixv', 'studio', 'power', 't', 'lev', 'box', 'res', 'P0', 'P1', 'f0', 'f1', 'say'].map((n) => [n, gl.getUniformLocation(prog, n)]));
   gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false); gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL, gl.NONE);
   /* pictures wait on the card before they are needed; at most one is sent there per frame, so a frame is never held up */
-  const slots = Array.from({ length: SLOTS }, () => ({ reel: null, i: -1, used: 0, tex: [0, 1].map((k) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, k ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }) }));
+  const slots = Array.from({ length: SLOTS }, () => ({ reel: null, i: -1, used: 0, tex: [0, 1, 2].map((k) => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); for (const [a, b] of [[gl.TEXTURE_MIN_FILTER, k ? gl.LINEAR : gl.LINEAR_MIPMAP_LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR], [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]]) gl.texParameteri(gl.TEXTURE_2D, a, b); return t; }) }));
   const has = (reel, i) => slots.find((s) => s.reel === reel && s.i === i);
   let list = [], tick = 0;
   const plan = (reel, x, dir) => {                             // what is needed now, then what comes next, then a little behind
@@ -95,7 +106,7 @@ void main(){
   };
   new ResizeObserver(measure).observe(canvas); addEventListener('resize', measure);
 
-  let aim = null; const seen = { p: 0, x: 0.1, y: 0, dim: 1, yaw: 20, wait: 0, v: 0 }, lev = [0, 0, 0], woke = { from: 0 }; let last = 0, dir = 1, shown = null, dark = false;
+  let aim = null; const seen = { p: 0, x: 0.1, y: 0, dim: 1, yaw: 20, wait: 0, v: 0 }, lev = [0, 0, 0], woke = { from: 0 }, lips = { v: 0, at: 0, lid: 0, twice: false }; let last = 0, dir = 1, shown = null, dark = false;
   addEventListener('pointermove', (e) => { if (e.pointerType !== 'touch') aim = e.clientX / innerWidth; }, { passive: true }); document.addEventListener('pointerleave', () => { aim = null; });
   addEventListener('touchstart', (e) => { aim = e.touches[0].clientX / innerWidth; clearTimeout(woke.t); woke.t = setTimeout(() => { aim = null; }, 2600); }, { passive: true });
   const bump = (t, a, w) => { const x = (t - a) / w; return x < 0 ? 0 : x < 0.18 ? ease(x / 0.18) : Math.exp(-(x - 0.18) * 2.4); };
@@ -117,10 +128,14 @@ void main(){
     const rest = 0.40 + 0.05 * Math.sin(T * 1.3) * (still_ ? 0 : 1);
     for (let i = 0; i < 3; i++) { const calmv = rest * ease(clamp((w - 1.2) / 1.2)), g = out.speaking ? 0.08 + out.bands[i] * 1.75 : Math.max(calmv, w < 2.6 ? 1.15 * bump(w, 0.25 + i * 0.42, 1.0) : 0) + out.charge * (1 + 0.35 * Math.sin(T * 21 + i * 2.1)); lev[i] += (g - lev[i]) * (still_ && !out.speaking ? 1 : k(g > lev[i] ? 38 : 13)); }
     if (seen.dim < 0.004) { if (!dark) { gl.clearColor(0, 0, 0, 1); gl.clear(gl.COLOR_BUFFER_BIT); dark = true; } return; } dark = false;   // nothing to draw behind the films
+    // she opens her mouth with the vowels, nearly shuts it for s and sh, and blinks every few seconds
+    const [lo, mid, hi] = out.bands, open = out.speaking && !still_ ? clamp(0.38 * lo + 0.95 * mid - 0.30 * Math.max(0, hi - mid) - 0.10) ** 1.15 * 3.5 : 0; lips.v += (open - lips.v) * k(open > lips.v ? 34 : 27); if (lips.v < 0.01) lips.v = 0;
+    if (!lips.at) lips.at = T + 2.4; let lid = 0; if (!still_ && T > lips.at) { const q = T - lips.at; lid = q < 0.085 ? ease(q / 0.085) : q < 0.12 ? 1 : 1 - ease(clamp((q - 0.12) / 0.16)); if (q > 0.29) { lips.twice = !lips.twice && Math.random() < 0.16; lips.at = T + (lips.twice ? 0.1 : 2.1 + Math.random() * 3.6); lid = 0; } } if (out.pose) [lips.v, lid] = out.pose;
     const W = canvas.width, H = canvas.height, r = W / canvas.clientWidth, bob = still_ ? 0 : Math.sin(T * 0.9) * H * 0.0025; let bh, bx, by;
     if (narrow) { bh = Math.min(W * 1.12 / 0.8, H * 0.62); bx = W * (0.5 + seen.x * 0.3) - bh * 0.4; by = 44 * r + bob; } else { bh = H * 1.02; bx = W * (0.5 + seen.x) - bh * 0.4; by = H * (0.02 + seen.y) + bob; }
     out.face = [(bx + bh * 0.381) / r, (by + bh * 0.606) / r];                  // the logo on her chest, in the page's own pixels
     [a.tex[0], a.tex[1], b.tex[0], b.tex[1]].forEach((t, i) => { gl.activeTexture(gl.TEXTURE0 + i); gl.bindTexture(gl.TEXTURE_2D, t); }); gl.activeTexture(gl.TEXTURE4); gl.bindTexture(gl.TEXTURE_2D_ARRAY, from.tex ?? null);
+    [a, b].forEach((q, i) => { gl.activeTexture(i ? gl.TEXTURE8 : gl.TEXTURE5); gl.bindTexture(gl.TEXTURE_2D, q.tex[2]); gl.uniform4fv(i ? U.f1 : U.f0, from.face[q.i]); }); gl.uniform1i(U.P0, 5); gl.uniform1i(U.P1, 8); gl.uniform2f(U.say, lips.v, lid * 4); out.lips = lips.v;
     gl.uniform1i(U.A0, 0); gl.uniform1i(U.L0, 1); gl.uniform1i(U.A1, 2); gl.uniform1i(U.L1, 3); gl.uniform1i(U.F, 4); gl.uniform4fv(U.cA0, from.crop[a.i][0]); gl.uniform4fv(U.cL0, from.crop[a.i][1]); gl.uniform4fv(U.cA1, from.crop[b.i][0]); gl.uniform4fv(U.cL1, from.crop[b.i][1]);
     const gap = from.flow ? b.i - a.i : 0; gl.uniform4f(U.mv, gap * (from.scale?.[a.i] ?? 0), gap * (from.scale?.[b.i] ?? 0), a.i, b.i); gl.uniform1f(U.mixv, f);
 gl.uniform1f(U.studio, light); gl.uniform1f(U.power, seen.dim); gl.uniform1f(U.t, still_ ? 0 : T % 7); gl.uniform3fv(U.lev, lev); gl.uniform4f(U.box, bx, by, bh * 0.8, bh); gl.uniform2f(U.res, W, H); gl.drawArrays(gl.TRIANGLES, 0, 3); out.lev = lev; out.shown = (from === turn ? 't' : 'w') + (a.i + f * (b.i - a.i)).toFixed(2); out.drawn = (out.drawn ?? 0) + 1;
